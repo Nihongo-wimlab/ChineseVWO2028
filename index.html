@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chinees Dagelijks — HSK 2 naar VWO (Mei 2028)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #1b2230;
+      --muted: #5a657a;
+      --accent: #b8292f;
+      --accent-soft: #fdecee;
+      --border: #e2e6f0;
+      --ok: #1f7a4c;
+      --ok-soft: #e7f6ee;
+      --bad: #a62626;
+      --bad-soft: #fceaea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 64px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+    }
+    .nav button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .nav button.locked {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #eef1f6;
+      color: var(--muted);
+    }
+    .lock-notice {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+      min-height: 1.2em;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .toggles { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn.gemini {
+      background: #f4f6ff;
+      color: #2743b8;
+      border-color: #c7d2fe;
+      margin-top: 10px;
+    }
+    .btn.gemini:hover {
+      background: #e8ecff;
+    }
+    .copy-feedback {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ok);
+    }
+
+    .flash-list { display: grid; gap: 10px; }
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .flashcard {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fafbfd;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      user-select: none;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .flashcard:active { transform: scale(0.995); }
+    .flashcard.flipped { background: #fff; border-color: var(--accent); }
+    .card-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-tag span.hint {
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .cum-stack { display: flex; flex-direction: column; gap: 6px; }
+    .cum-history {
+      font-size: 0.92rem;
+      color: var(--muted);
+      background: #f1f4f9;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .cum-day { margin-bottom: 4px; }
+    .cum-day:last-child { margin-bottom: 0; }
+    .cum-day strong { color: var(--ink); font-size: 0.8rem; }
+    .cum-prev {
+      font-size: 1.05rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .cum-current {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .vocab-grid .cum-current {
+      font-size: 1.65rem;
+      text-align: center;
+      padding: 8px 0 2px;
+    }
+    .vocab-grid .cum-current.solo,
+    .cum-stack .cum-current.solo {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .hidden { display: none; }
+    .back-content { display: none; }
+    .flashcard.flipped .front-only { display: none; }
+    .flashcard.flipped .back-content { display: block; }
+    .back-hanzi { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; }
+    .back-pinyin { color: var(--accent); font-weight: 600; font-size: 1rem; margin-top: 4px; }
+    .back-nl { font-size: 1rem; font-weight: 600; margin-top: 6px; color: var(--ink); }
+    .back-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .q { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+    .q:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .opts { display: grid; gap: 8px; margin-top: 8px; }
+    .opt {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .opt.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+    .opt.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+    .fb { margin-top: 8px; font-size: 0.92rem; font-weight: 600; }
+    .fb.ok { color: var(--ok); }
+    .fb.bad { color: var(--bad); }
+    .unlock-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Chinees Dagelijks — HSK 2</h1>
+        <div class="sub">Cumulatieve Hanzi Flashcards · Voorbereiding Staatsexamen VWO (mei 2028)</div>
+      </div>
+      <div class="badges">
+        <span class="badge" id="streakBadge">Reeks: 0 dagen</span>
+        <span class="badge" id="scoreBadge">Voltooid: 0/6</span>
+      </div>
+    </header>
+
+    <nav class="nav" id="lessonNav" aria-label="Leskeuze"></nav>
+    <div class="lock-notice" id="lockNotice">Haal 4/4 op een dag om de volgende dag te ontgrendelen.</div>
+
+    <section class="card">
+      <div class="row-top">
+        <div>
+          <strong id="lessonTitle"></strong>
+          <div class="sub" id="lessonGoal"></div>
+        </div>
+        <div class="toggles">
+          <button type="button" class="btn" id="toggleHistoryBtn">Verberg vorige dagen</button>
+          <button type="button" class="btn" id="flipAllLinesBtn">Alle zinnen omdraaien</button>
+          <button type="button" class="btn primary" id="speakBtn">Luister dialoog</button>
+        </div>
+      </div>
+      <div class="sub" style="margin-bottom:10px;">Vanaf Dag 2 staan eerdere dialoogzinnen cumulatief per dag op de voorkant; klik op een kaart voor pinyin, vertaling en uitleg.</div>
+      <div class="flash-list" id="dialogueBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="row-top">
+        <h2 style="margin:0;font-size:1.05rem;">Kernwoorden (cumulatieve flashcards)</h2>
+        <button type="button" class="btn" id="flipAllVocabBtn">Alle woorden omdraaien</button>
+      </div>
+      <div class="vocab-grid" id="vocabBox"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 6px;font-size:1.05rem;">Grammaticapunt</h2>
+      <div id="grammarBox"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 10px;font-size:1.05rem;">Oefeningen (4/4 nodig voor volgende dag)</h2>
+      <div id="quizBox"></div>
+      <div id="unlockBanner"></div>
+    </section>
+  </div>
+
+  <script>
+    const LESSONS = [
+      {
+        id: 1, title: "Les 1 — Tijd & huiswerk", goal: "HSK 2 · Vragen naar tijd en plannen",
+        lines: [
+          { sp: "A", zh: "你几点开始做作业？", py: "Nǐ jǐ diǎn kāishǐ zuò zuòyè?", nl: "Hoe laat begin je met huiswerk maken?", note: "Woordvolgorde: onderwerp (你) + tijd (几点) + werkwoord (开始做) + lijdend voorwerp (作业)." },
+          { sp: "B", zh: "我五点半开始，可是今天有点儿累。", py: "Wǒ wǔ diǎn bàn kāishǐ, kěshì jīntiān yǒudiǎnr lèi.", nl: "Ik begin om half zes, maar vandaag ben ik een beetje moe.", note: "有点儿 staat vóór een bijvoeglijk naamwoord (累) en geeft vaak iets negatiefs/ongemakkelijks aan." }
+        ],
+        vocab: [
+          { zh: "开始", py: "kāishǐ", nl: "beginnen", note: "Kan los staan of direct vóór een ander werkwoord (bijv. 开始做)." },
+          { zh: "作业", py: "zuòyè", nl: "huiswerk", note: "Vaste combinatie met 做: 做作业 (huiswerk maken)." },
+          { zh: "可是", py: "kěshì", nl: "maar / echter", note: "Signaalwoord voor tegenstelling; belangrijk bij VWO-leesteksten." },
+          { zh: "有点儿", py: "yǒudiǎnr", nl: "een beetje (ongemakkelijk)", note: "Gebruik bij moe, koud, duur, laat, enz." }
+        ],
+        grammar: "<strong>有点儿 + bijvoeglijk naamwoord</strong> drukt meestal een lichte ergernis of ongemak uit (zoals <em>moe</em> of <em>duur</em>). <strong>一点儿</strong> staat vaker na een werkwoord of zelfstandig naamwoord.",
+        quiz: [
+          { type: "mc", q: "Wat betekent 可是?", opts: ["dus", "maar", "omdat"], ans: 1, fb: "可是 betekent 'maar'." },
+          { type: "fill", q: "Vul in (Hanzi of pinyin): 今天天气 ___ 冷。(een beetje)", ans: ["有点儿", "youdianr", "yǒudiǎnr"], fb: "有点儿冷 = een beetje koud." },
+          { type: "mc", q: "Wat vraagt spreker A?", opts: ["Waar is je schrift?", "Hoe laat begin je met huiswerk?", "Heb je morgen les?"], ans: 1, fb: "几点开始做作业 = hoe laat begin je met huiswerk." },
+          { type: "mc", q: "VWO-leesvraag: welke toon heeft B?", opts: ["Uitgelaten", "Licht vermoeid", "Boos"], ans: 1, fb: "有点儿累 wijst op lichte vermoeidheid." }
+        ]
+      },
+      {
+        id: 2, title: "Les 2 — Het weer & fietsen", goal: "HSK 2 · Veranderingen aangeven met 了",
+        lines: [
+          { sp: "A", zh: "外面下雨了，你骑车还是坐公共汽车？", py: "Wàimiàn xià yǔ le, nǐ qí chē háishi zuò gōnggòng qìchē?", nl: "Het is buiten gaan regenen; fiets je of neem je de bus?", note: "了 aan het eind van 下雨了 geeft een nieuwe situatie aan. 还是 gebruik je voor 'of' in vragen." },
+          { sp: "B", zh: "我坐公共汽车去学校吧。", py: "Wǒ zuò gōnggòng qìchē qù xuéxiào ba.", nl: "Ik neem wel de bus naar school.", note: "吧 aan het eind van de zin verzacht een voorstel of besluit." }
+        ],
+        vocab: [
+          { zh: "下雨", py: "xià yǔ", nl: "regenen", note: "Letterlijk 'regen valt'. Bij sneeuw zeg je 下雪。" },
+          { zh: "骑车", py: "qí chē", nl: "fietsen", note: "骑 gebruik je voor vervoermiddelen waarop je schrijlings zit (fiets, paard)." },
+          { zh: "公共汽车", py: "gōnggòng qìchē", nl: "bus", note: "Vaak ook afgekort tot 公交车 in het dagelijks leven." },
+          { zh: "吧", py: "ba", nl: "voorstel / zacht verzoek", note: "Staat altijd aan het eind van een zin, zonder toon." }
+        ],
+        grammar: "Bij een <strong>keuzevraag</strong> gebruik je in het Chinees <strong>还是</strong> (<em>háishi</em>), niet <em>或者</em>. <strong>吧</strong> aan het eind maakt een voorstel milder.",
+        quiz: [
+          { type: "mc", q: "Welk woord gebruik je in een keuzevraag?", opts: ["还是", "也", "都"], ans: 0, fb: "还是 verbindt de opties in een vraag." },
+          { type: "fill", q: "Vul in: 我 ___ 公共汽车。(neem/pak)", ans: ["坐", "zuo", "zuò"], fb: "坐公共汽车 = de bus nemen." },
+          { type: "mc", q: "Hoe gaat B naar school?", opts: ["Te voet", "Met de fiets", "Met de bus"], ans: 2, fb: "B zegt: 我坐公共汽车去学校。" },
+          { type: "mc", q: "VWO-vraag: wat is het effect van 吧?", opts: ["Dwingend bevel", "Voorzichtig voorstel", "Verleden tijd"], ans: 1, fb: "吧 verzacht een voorstel." }
+        ]
+      },
+      {
+        id: 3, title: "Les 3 — In de winkel", goal: "HSK 2 · Vergelijkingen met 比",
+        lines: [
+          { sp: "A", zh: "这件毛衣比那件便宜一点儿。", py: "Zhè jiàn máoyī bǐ nà jiàn piányi yìdiǎnr.", nl: "Deze trui is een klein beetje goedkoper dan die.", note: "Vergelijking: A + 比 + B + bijvoeglijk naamwoord (+ 一点儿 voor een klein verschil)." },
+          { sp: "B", zh: "颜色也更好看，我买这件。", py: "Yánsè yě gèng hǎokàn, wǒ mǎi zhè jiàn.", nl: "De kleur is ook mooier; ik koop deze.", note: "更 (nog meer) versterkt het bijvoeglijk naamwoord 好看 (mooi)." }
+        ],
+        vocab: [
+          { zh: "便宜", py: "piányi", nl: "goedkoop", note: "Tegenstelling: 贵 (guì, duur)." },
+          { zh: "颜色", py: "yánsè", nl: "kleur", note: "Vraag: 什么颜色？ (Welke kleur?)" },
+          { zh: "更", py: "gèng", nl: "nog (meer)", note: "Staat altijd vóór het bijvoeglijk naamwoord." },
+          { zh: "件", py: "jiàn", nl: "telwoord voor kleding", note: "Ook gebruikt voor zaken/gebeurtenissen (一件事)." }
+        ],
+        grammar: "Vergelijking met <strong>比</strong>: <code>A + 比 + B + bijvoeglijk naamwoord</code>. Gebruik <strong>不</strong> (niet <em>没</em>) om een vergelijking te ontkennen.",
+        quiz: [
+          { type: "mc", q: "Wat betekent 更?", opts: ["nog (meer)", "alvast", "zelden"], ans: 0, fb: "更 versterkt een eigenschap ('nog mooier')." },
+          { type: "fill", q: "Vertaal 'kleur':", ans: ["颜色", "yanse", "yánsè"], fb: "颜色 = kleur." },
+          { type: "mc", q: "Waarom kiest B deze trui?", opts: ["Alleen goedkoper", "Goedkoper én mooiere kleur", "Grotere maat"], ans: 1, fb: "便宜 en 更好看." },
+          { type: "mc", q: "VWO-vraag: wat is het telwoord voor kledingstuk?", opts: ["本", "件", "杯"], ans: 1, fb: "一件毛衣 = één trui." }
+        ]
+      },
+      {
+        id: 4, title: "Les 4 — Sport & vrije tijd", goal: "HSK 2 · Frequentie en duur",
+        lines: [
+          { sp: "A", zh: "你每周踢几次足球？", py: "Nǐ měi zhōu tī jǐ cì zúqiú?", nl: "Hoe vaak per week voetbal je?", note: "几次 (hoeveel keer) komt tussen het werkwoord 踢 en het lijdend voorwerp 足球." },
+          { sp: "B", zh: "两次，每次一个小时。", py: "Liǎng cì, měi cì yí gè xiǎoshí.", nl: "Twee keer, elke
